@@ -15,7 +15,23 @@ Tas pats SimpleStudent API (`SimpleStudentApi`, .NET 8) dabar turi tris naujus k
 \* .NET MAUI 8 nebepalaikomas nuo 2025-05-14 ir su dabartiniu Xcode nebesikompiliuoja, todėl MAUI projektas yra
 .NET 10. Bendros bibliotekos lieka .NET 8 – .NET 10 projektas jas naudoja be pakeitimų.
 
-Visi projektai – `SimpleStudentClients.sln` (kartu su `SimpleStudentApi`).
+Du solution failai (abiejuose yra ir `SimpleStudentApi`):
+
+| Failas | Projektai | Reikia |
+|---|---|---|
+| `SimpleStudentDesktop.sln` | API, Core, ViewModels, **WPF, WinForms** | .NET 8 SDK, Visual Studio 2022 (17.8+) arba naujesnė – **kolegijos kompiuteriai** |
+| `SimpleStudentClients.sln` | viskas + **MAUI** | .NET 10 SDK + MAUI darbo krūvis, Visual Studio 2026 (Windows) arba Xcode 27.2+ (macOS) |
+
+### Kas kur veikia
+
+| Kompiuteris | WPF / WinForms | MAUI |
+|---|---|---|
+| Kolegija: Windows + VS 2022 + .NET 8 | ✔ `SimpleStudentDesktop.sln` | ✖ (reikia VS 2026 ir .NET 10 SDK) |
+| Windows + VS 2026 + .NET 10 SDK | ✔ abu solution failai | ✔ Windows, Android |
+| macOS | tik kompiliuojasi (paleisti – ne) | ✔ macOS (Mac Catalyst), iOS, Android |
+| Linux | tik kompiliuojasi | ✔ tik Android |
+
+.NET 10 SDK kompiliuoja ir .NET 8 projektus, todėl su juo atsidaro abu solution failai.
 
 ---
 
@@ -56,7 +72,7 @@ ar `ContentPage`, `Core` nežino apie jokį UI.
 |---|---|---|
 | **Inkapsuliacija** | `Core/Configuration/ApiConnection.cs` | `Environment`, `CustomBaseUrl` – `private set`; keičiami tik per `Select()`, kuris patikrina adresą ir sukuria naują klientą |
 | **Abstrakcija (interfeisas)** | `Core/Services/IStudentService.cs` | UI priklauso nuo „ką galima daryti“, ne nuo HTTP. Kitas įgyvendinimas (failas, testinis) – be UI pakeitimų |
-| **Polimorfizmas** | `IDialogService` → `WpfDialogService`, `MauiDialogService` | Tas pats `MainViewModel` kviečia `ConfirmAsync()` – WPF rodo `MessageBox`, MAUI – `DisplayAlert` |
+| **Polimorfizmas** | `IDialogService` → `WpfDialogService`, `MauiDialogService` | Tas pats `MainViewModel` kviečia `ConfirmAsync()` – WPF rodo `MessageBox`, MAUI – `DisplayAlertAsync` |
 | **Priklausomybių injekcija (DI)** | `SimpleStudentWpf/App.xaml.cs`, `SimpleStudentWinForms/Program.cs`, `SimpleStudentMaui/MauiProgram.cs` | Objektai kuriami vienoje vietoje (composition root) ir perduodami per konstruktorių; MAUI – su DI konteineriu (`builder.Services.AddSingleton<...>()`) |
 | **Partial klasės** | `Core/Models/Student.Partial.cs` | Sugeneruota klasė `Student` papildyta `ToString()` ir `Clone()` atskirame faile – generatorius jo neperrašys |
 | **Paveldėjimas** | `MainViewModel : ObservableObject`, `MainForm : Form` | Bazinė klasė duoda `PropertyChanged` / lango elgseną |
@@ -103,10 +119,18 @@ Be Docker galima naudoti **Test** aplinką (Supabase) – pasirinkite ją progra
 
 ### 3.2 Windows: Visual Studio
 
-1. Atidarykite `SimpleStudentClients.sln`.
+**Kolegijos kompiuteriai (.NET 8, Visual Studio 2022):**
+
+1. Atidarykite **`SimpleStudentDesktop.sln`** (ne `SimpleStudentClients.sln` – jame esantis MAUI projektas
+   VS 2022 neužsikraus ir trukdys kompiliuoti).
 2. Dešiniu pelės klavišu ant `SimpleStudentWpf` (arba `SimpleStudentWinForms`) → **Set as Startup Project** → **F5**.
-3. MAUI: `SimpleStudentMaui` → viršuje pasirinkite **Windows Machine** (arba Android emuliatorių) → **F5**.
-   Reikia Visual Studio darbo krūvio **.NET Multi-platform App UI development** ir **.NET 10 SDK**.
+
+**MAUI (Visual Studio 2026 + .NET 10 SDK):**
+
+1. Atidarykite `SimpleStudentClients.sln`.
+2. `SimpleStudentMaui` → **Set as Startup Project** → viršuje pasirinkite **Windows Machine**
+   (arba Android emuliatorių) → **F5**.
+   Reikia Visual Studio darbo krūvio **.NET Multi-platform App UI development**.
 
 ### 3.3 Komandinė eilutė (Windows, macOS, Linux)
 
@@ -118,7 +142,8 @@ dotnet run --project SimpleStudentWinForms     # tik Windows
 MAUI (vieną kartą: `dotnet workload install maui`):
 
 ```bash
-dotnet build SimpleStudentMaui -t:Run -f net10.0-maccatalyst            # macOS
+dotnet build SimpleStudentMaui -f net10.0-maccatalyst                   # macOS: pirmiausia sukompiliuoti
+dotnet build SimpleStudentMaui -t:Run -f net10.0-maccatalyst            # macOS: paleisti
 dotnet build SimpleStudentMaui -t:Run -f net10.0-android                # paleistas Android emuliatorius
 dotnet build SimpleStudentMaui -t:Run -f net10.0-windows10.0.19041.0    # Windows
 ```
@@ -163,8 +188,13 @@ Visi klientai veikia su visomis aplinkomis, nes visi API laikosi to paties kontr
 | Android emuliatorius: Dev neveikia | Emuliatoriuje `localhost` – pats telefonas; programa jau naudoja `10.0.2.2:6001`. Tikras telefonas – **Custom** su kompiuterio IP |
 | 404 su Supabase adresu kitoje programoje | Bazinis adresas su keliu turi baigtis `/` (`ApiConnection.ToBaseUri` tai daro automatiškai) |
 | Production: New / Edit / Delete pilki | Taip ir turi būti – Production tik skaitymui |
-| `NETSDK1147` / MAUI darbo krūvis nerastas | `dotnet workload install maui` (su .NET 10 SDK) |
+| `NETSDK1147` / MAUI darbo krūvis nerastas | `dotnet workload install maui` su .NET 10 SDK (macOS / Linux – `sudo dotnet workload install maui`) |
+| VS 2022: `SimpleStudentMaui` „unloaded“ / `NETSDK1045 … net10.0` | VS 2022 nepalaiko .NET 10 – atidarykite `SimpleStudentDesktop.sln` arba naudokite VS 2026 |
+| macOS: programa pasileidžia ir iškart užsidaro | Paleiskite tiesiai iš terminalo `…/SimpleStudent.app/Contents/MacOS/SimpleStudentMaui` – matysite .NET išimtį |
 | WPF / WinForms nepasileidžia, reikia .NET 8 | Įdiekite **.NET 8 Desktop Runtime** (Visual Studio dažniausiai jau turi) |
+| macOS: „This version of .NET for MacCatalyst requires Xcode 27.x“ | MAUI darbo krūvis susietas su konkrečia Xcode versija. Atnaujinkite Xcode, arba laikinai: `dotnet build … -p:ValidateXcodeVersion=false` |
+| macOS: `codesign` – „resource fork, Finder information, or similar detritus not allowed“ | Projektas iCloud Drive aplanke (pvz. `~/Documents`): iCloud prideda failams atributų. `SimpleStudentMaui/Directory.Build.props` Mac'e nukreipia `bin/` ir `obj/` į `~/Library/Caches/SimpleStudentSystem/` – ištrinkite seną `SimpleStudentMaui/bin` ir `obj` |
+| `MT7199`: Info.plist neturi `UIApplicationSceneManifest` | Nuo Xcode 27 reikalingas scene gyvavimo ciklas – projekte jau yra (`Platforms/iOS` ir `Platforms/MacCatalyst`: `SceneDelegate.cs` + scene manifestas `Info.plist`) |
 | macOS: MAUI programa negauna duomenų | `Platforms/MacCatalyst/Entitlements.plist` turi `com.apple.security.network.client = true` |
 
 ## 6. API klientas iš naujo

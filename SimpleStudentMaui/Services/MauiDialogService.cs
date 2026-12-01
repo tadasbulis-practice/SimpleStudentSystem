@@ -10,8 +10,8 @@ public sealed class MauiDialogService : IDialogService
         ?? throw new InvalidOperationException("The app has no window yet.");
 
     public Task ShowErrorAsync(string title, string message) =>
-        CurrentPage.DisplayAlert(title, message, "OK");
+        CurrentPage.DisplayAlertAsync(title, message, "OK");
 
     public Task<bool> ConfirmAsync(string title, string message) =>
-        CurrentPage.DisplayAlert(title, message, "Yes", "No");
+        CurrentPage.DisplayAlertAsync(title, message, "Yes", "No");
 }
