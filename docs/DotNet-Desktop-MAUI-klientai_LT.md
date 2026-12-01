@@ -115,6 +115,16 @@ docker-compose up -d --build simplestudentapi
 
 Patikrinkite: http://localhost:6001/swagger
 
+**Arba tik duomenų bazė Docker'yje, o API – iš Visual Studio:**
+
+```bash
+docker compose -f docker-compose.databases.yml up -d mssqlserver
+```
+
+`SimpleStudentApi` → **Set as Startup Project** → **F5** (http://localhost:6001/swagger). Kad kartu veiktų ir klientas:
+Solution → **Configure Startup Projects… → Multiple startup projects** → `SimpleStudentApi` ir `SimpleStudentWpf` = Start.
+Tas pats failas paleidžia ir PostgreSQL (`… up -d --build postgres`) arba abu serverius (`… up -d`).
+
 Be Docker galima naudoti **Test** aplinką (Supabase) – pasirinkite ją programoje.
 
 ### 3.2 Windows: Visual Studio
