@@ -1,2 +1,0 @@
--r requirements.txt
-pymssql>=2.3
