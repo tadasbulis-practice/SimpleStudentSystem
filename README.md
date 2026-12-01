@@ -28,6 +28,7 @@ Production `https://ptkcvmldafnczhrixvcf.supabase.co/functions/v1/simplestudent-
 | Supabase database, migrations, secrets | [deploy/SUPABASE.md](deploy/SUPABASE.md) | [deploy/SUPABASE_LT.md](deploy/SUPABASE_LT.md) |
 | Cloud deployment (ghcr.io, Render, gitflow demo) | [deploy/DEPLOYMENT.md](deploy/DEPLOYMENT.md) | [deploy/DEPLOYMENT_LT.md](deploy/DEPLOYMENT_LT.md) |
 | Lectures and guides (Swagger/OpenAPI, .NET frontends, Flutter setup) | [docs/lectures](docs/lectures) | [docs/lectures](docs/lectures) |
+| .NET desktop & mobile clients (WPF, WinForms, .NET MAUI) – `SimpleStudentDesktop.sln` (.NET 8, no MAUI) / `SimpleStudentClients.sln` (all, .NET 10 SDK) | – | [docs/DotNet-Desktop-MAUI-klientai_LT.md](docs/DotNet-Desktop-MAUI-klientai_LT.md) |
 
 ---
 
@@ -45,6 +46,7 @@ This repository contains these Docker services:
 - **SimpleStudentNodeApi** — the **same API in Node.js (Express)**, same contract (written by hand, contract-first); database **SQL Server or PostgreSQL**, chosen with `DB_DRIVER`. Runs twice in Docker: on SQL Server (6004) and on PostgreSQL (6005)
 - **mssqlserver** — SQL Server 2022 Express, managed separately so it survives app rebuilds
 - **postgres** — PostgreSQL 17, the second database server (`docker-compose.postgres.yml`), also used in the cloud through **Supabase**
+- **SimpleStudentWpf**, **SimpleStudentWinForms**, **SimpleStudentMaui** — .NET desktop / mobile clients with a native UI (WPF and MAUI share `SimpleStudent.ViewModels`, all three share `SimpleStudent.Core` with the generated API client); not Docker services – open `SimpleStudentDesktop.sln` (.NET 8, Visual Studio 2022) or `SimpleStudentClients.sln` (with MAUI, .NET 10 SDK), see `docs/DotNet-Desktop-MAUI-klientai_LT.md`
 - **SimpleStudentMobile** — **Flutter** mobile client (Android + iOS phones and tablets): Home tab + Students CRUD, calls the same API. Not a Docker service – runs on an emulator or a phone, see `SimpleStudentMobile/README.md`; Flutter setup guide: `SimpleStudentMobile/docs/Flutter-Setup_Guide_EN.md` (EN) / `Flutter-Setup_Gidas_LT.md` (LT)
 
 One contract (`swagger.json`), four APIs, four web frontends, four databases — any frontend works with any API:

@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    SimpleStudentWpf – Windows desktop app (WPF, XAML + MVVM).
+    The window only binds to SimpleStudent.ViewModels.MainViewModel – the same view model as the MAUI app.
+
+    Runs on Windows. EnableWindowsTargeting lets it *build* on macOS / Linux too (e.g. in CI), not run.
+  -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <RootNamespace>SimpleStudentWpf</RootNamespace>
+    <AssemblyTitle>SimpleStudent – WPF</AssemblyTitle>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\SimpleStudent.ViewModels\SimpleStudent.ViewModels.csproj" />
+  </ItemGroup>
+
+</Project>

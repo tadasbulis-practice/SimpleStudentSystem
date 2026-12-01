@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    SimpleStudentWinForms – Windows desktop app (WinForms: form designer + event handlers).
+    Uses SimpleStudent.Core directly (ApiConnection, IStudentService, StudentValidator) – no MVVM.
+    Compare with SimpleStudentWpf: same Core, different way of building the UI.
+
+    Runs on Windows. EnableWindowsTargeting lets it *build* on macOS / Linux too, not run.
+  -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <RootNamespace>SimpleStudentWinForms</RootNamespace>
+    <AssemblyTitle>SimpleStudent – WinForms</AssemblyTitle>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\SimpleStudent.Core\SimpleStudent.Core.csproj" />
+  </ItemGroup>
+
+</Project>

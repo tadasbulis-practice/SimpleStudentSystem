@@ -1,0 +1,16 @@
+<Project>
+  <!--
+    macOS + iCloud Drive: iCloud adds extended attributes (Finder info) to files in synced folders
+    such as ~/Documents, and codesign rejects them:
+      "resource fork, Finder information, or similar detritus not allowed".
+    So on macOS bin/ and obj/ of this project go outside iCloud:
+      ~/Library/Caches/SimpleStudentSystem/SimpleStudentMaui/bin|obj
+    The source code stays where it is. Windows / Linux build in place as usual.
+    To build in place anyway:  dotnet build -p:SimpleStudentBuildInPlace=true
+  -->
+  <PropertyGroup Condition="$([MSBuild]::IsOSPlatform('OSX')) And '$(SimpleStudentBuildInPlace)' != 'true'">
+    <SimpleStudentBuildRoot>$(HOME)/Library/Caches/SimpleStudentSystem/$(MSBuildProjectName)/</SimpleStudentBuildRoot>
+    <BaseOutputPath>$(SimpleStudentBuildRoot)bin/</BaseOutputPath>
+    <BaseIntermediateOutputPath>$(SimpleStudentBuildRoot)obj/</BaseIntermediateOutputPath>
+  </PropertyGroup>
+</Project>

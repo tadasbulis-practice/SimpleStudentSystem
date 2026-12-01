@@ -1,0 +1,54 @@
+
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SimpleStudentApi", "SimpleStudentApi\SimpleStudentApi.csproj", "{11111111-1111-1111-1111-111111111111}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SimpleStudent.Core", "SimpleStudent.Core\SimpleStudent.Core.csproj", "{EB23F032-A513-5F7C-98AF-3DC1E82A5CAB}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SimpleStudent.ViewModels", "SimpleStudent.ViewModels\SimpleStudent.ViewModels.csproj", "{BEA23015-ACAB-5937-BE94-D3B2CA95DED9}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SimpleStudentWpf", "SimpleStudentWpf\SimpleStudentWpf.csproj", "{624E5AD3-4A4E-5860-BE35-0A3F6D5B98E9}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SimpleStudentWinForms", "SimpleStudentWinForms\SimpleStudentWinForms.csproj", "{39F4DC1F-8F4A-55F4-B18E-9664D092EB41}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SimpleStudentMaui", "SimpleStudentMaui\SimpleStudentMaui.csproj", "{FB895334-BBB2-5C55-AB99-8E49E04AFB54}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{11111111-1111-1111-1111-111111111111}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{11111111-1111-1111-1111-111111111111}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{11111111-1111-1111-1111-111111111111}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{11111111-1111-1111-1111-111111111111}.Release|Any CPU.Build.0 = Release|Any CPU
+		{EB23F032-A513-5F7C-98AF-3DC1E82A5CAB}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{EB23F032-A513-5F7C-98AF-3DC1E82A5CAB}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{EB23F032-A513-5F7C-98AF-3DC1E82A5CAB}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{EB23F032-A513-5F7C-98AF-3DC1E82A5CAB}.Release|Any CPU.Build.0 = Release|Any CPU
+		{BEA23015-ACAB-5937-BE94-D3B2CA95DED9}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{BEA23015-ACAB-5937-BE94-D3B2CA95DED9}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{BEA23015-ACAB-5937-BE94-D3B2CA95DED9}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{BEA23015-ACAB-5937-BE94-D3B2CA95DED9}.Release|Any CPU.Build.0 = Release|Any CPU
+		{624E5AD3-4A4E-5860-BE35-0A3F6D5B98E9}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{624E5AD3-4A4E-5860-BE35-0A3F6D5B98E9}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{624E5AD3-4A4E-5860-BE35-0A3F6D5B98E9}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{624E5AD3-4A4E-5860-BE35-0A3F6D5B98E9}.Release|Any CPU.Build.0 = Release|Any CPU
+		{39F4DC1F-8F4A-55F4-B18E-9664D092EB41}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{39F4DC1F-8F4A-55F4-B18E-9664D092EB41}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{39F4DC1F-8F4A-55F4-B18E-9664D092EB41}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{39F4DC1F-8F4A-55F4-B18E-9664D092EB41}.Release|Any CPU.Build.0 = Release|Any CPU
+		{FB895334-BBB2-5C55-AB99-8E49E04AFB54}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{FB895334-BBB2-5C55-AB99-8E49E04AFB54}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{FB895334-BBB2-5C55-AB99-8E49E04AFB54}.Debug|Any CPU.Deploy.0 = Debug|Any CPU
+		{FB895334-BBB2-5C55-AB99-8E49E04AFB54}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{FB895334-BBB2-5C55-AB99-8E49E04AFB54}.Release|Any CPU.Build.0 = Release|Any CPU
+		{FB895334-BBB2-5C55-AB99-8E49E04AFB54}.Release|Any CPU.Deploy.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+EndGlobal

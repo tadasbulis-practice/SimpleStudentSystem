@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    SimpleStudent.ViewModels – MVVM logic shared by the WPF app and the .NET MAUI app.
+    No UI types here (no Window, no Page): only properties, commands and collections the views bind to.
+    WinForms uses SimpleStudent.Core directly (event handlers) – compare the two approaches.
+
+    CommunityToolkit.Mvvm generates the boilerplate:
+      [ObservableProperty] private string _firstName;  → public string FirstName { get; set; } + PropertyChanged
+      [RelayCommand] private async Task LoadAsync()     → public IAsyncRelayCommand LoadCommand
+  -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>SimpleStudent.ViewModels</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\SimpleStudent.Core\SimpleStudent.Core.csproj" />
+  </ItemGroup>
+
+</Project>
