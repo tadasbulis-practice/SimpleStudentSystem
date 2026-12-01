@@ -1,0 +1,76 @@
+# Only the database servers – for development in Visual Studio / VS Code / Rider:
+# the APIs and frontends run on your computer (F5, dotnet run, npm start ...), the databases run in Docker Desktop.
+#
+#   Both databases:          docker compose -f docker-compose.databases.yml up -d
+#   Only SQL Server:         docker compose -f docker-compose.databases.yml up -d mssqlserver
+#   Only PostgreSQL:         docker compose -f docker-compose.databases.yml up -d --build postgres
+#   Status:                  docker compose -f docker-compose.databases.yml ps
+#   Stop (data stays):       docker compose -f docker-compose.databases.yml stop
+#   Remove containers:       docker compose -f docker-compose.databases.yml down
+#   Remove ALL data too:     docker compose -f docker-compose.databases.yml down -v
+#
+# Connection from your computer:
+#   SQL Server   localhost,1433   user sa        password 1Secure*Password1   (the .NET API creates StudentDb itself)
+#     .NET API: SimpleStudentApi/appsettings.Development.json already points here → just press F5.
+#   PostgreSQL   localhost:5432   user postgres  password 1Secure*Password1   database StudentDb
+#     (table "Students" + demo data from database/postgres/create.sql on the first start)
+#
+# Same containers, network and data volumes as docker-compose.infra.yml (SQL Server) and
+# docker-compose.postgres.yml (PostgreSQL) – use either this file or those two, not both at the same time.
+# docker-compose.yml (APIs + frontends in Docker) also works with the databases started from here.
+
+name: simplestudentsystem          # same project name → same data volumes as the other compose files
+
+networks:
+  student-net:
+    name: student-net              # docker-compose.yml joins this network
+
+volumes:
+  mssql_data:
+  postgres_data:
+
+services:
+  mssqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    # SQL Server images exist only for Intel/AMD (amd64). On Apple Silicon Macs Docker Desktop runs it through
+    # emulation – enable "Use Rosetta for x86_64/amd64 emulation on Apple Silicon" in Docker Desktop settings.
+    platform: linux/amd64
+    container_name: mssqlserver
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "1Secure*Password1"
+      MSSQL_PID: "Express"
+    ports:
+      - "1433:1433"               # SSMS, Azure Data Studio, VS Code, DBeaver → localhost,1433
+    volumes:
+      - mssql_data:/var/opt/mssql
+    networks:
+      - student-net
+    healthcheck:
+      test: /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "1Secure*Password1" -Q "SELECT 1" -No
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    restart: unless-stopped
+
+  postgres:
+    build:
+      context: ./database/postgres   # postgres:17-alpine + create.sql (table Students + demo data)
+    container_name: postgres
+    environment:
+      POSTGRES_DB: StudentDb
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: "1Secure*Password1"
+    ports:
+      - "5432:5432"               # psql, pgAdmin, DBeaver, VS Code → localhost:5432
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - student-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d StudentDb"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped

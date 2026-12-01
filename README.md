@@ -179,6 +179,20 @@ Native image (no Rosetta needed). On the first start it runs `database/postgres/
 (table `Students` + 3 demo students). Connect with psql / DBeaver / pgAdmin / VS Code:
 `localhost:5432`, database `StudentDb`, user `postgres`, password `1Secure*Password1`.
 
+### Alternative — only the databases (APIs run from your IDE)
+
+`docker-compose.databases.yml` starts **only** the database servers – SQL Server, PostgreSQL, or both –
+and nothing else. Then run the API from Visual Studio / VS Code / Rider (F5, `dotnet run`, `npm start` …):
+
+```bash
+docker compose -f docker-compose.databases.yml up -d                # both
+docker compose -f docker-compose.databases.yml up -d mssqlserver    # only SQL Server
+docker compose -f docker-compose.databases.yml up -d --build postgres   # only PostgreSQL
+```
+
+Same containers and data as Step 1 / 1b – use either this file or those two.
+`SimpleStudentApi/appsettings.Development.json` already points to `localhost,1433`, so F5 just works.
+
 ### Step 2 — Build and start the app
 
 ```bash
