@@ -1,0 +1,11 @@
+bin/
+obj/
+keys/
+.vs/
+.vscode/
+*.user
+.DS_Store
+
+# iCloud Drive / Finder duplicates ("file 2.cs", "folder 2") - never part of the image
+**/* 2
+**/* 2.*

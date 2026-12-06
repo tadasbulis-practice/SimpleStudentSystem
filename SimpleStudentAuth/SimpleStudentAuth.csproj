@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <!--
+    SimpleStudentAuth – the authorization service (OAuth 2.0 token server) of SimpleStudentSystem.
+
+    Stage 1: client authentication – "client credentials" grant.
+      A client (app) sends its client_id + client_secret to POST /connect/token and gets a JWT access token,
+      signed with an RSA key. The APIs check the signature with the public key from /.well-known/jwks.json –
+      they never call this service per request and do not need to know how it is implemented.
+
+    Written by hand on purpose (no IdentityServer / OpenIddict) so every step can be read in the code.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>SimpleStudentAuth</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="8.0.0" />
+    <!-- Creates and signs the JWT (JsonWebTokenHandler, RsaSecurityKey, SigningCredentials) -->
+    <PackageReference Include="Microsoft.IdentityModel.JsonWebTokens" Version="7.1.2" />
+    <PackageReference Include="Swashbuckle.AspNetCore" Version="10.2.3" />
+  </ItemGroup>
+
+</Project>

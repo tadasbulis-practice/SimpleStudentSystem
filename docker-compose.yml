@@ -3,6 +3,23 @@ networks:
     external: true  # created and owned by docker-compose.infra.yml
 
 services:
+  # Authorization service (OAuth 2.0 token server) – docs/Auth-service_LT.md
+  simplestudentauth:
+    build:
+      context: ./SimpleStudentAuth
+    container_name: simplestudentauth
+    environment:
+      ASPNETCORE_HTTP_PORTS: 8080
+      ConnectionStrings__AuthDb: "Server=mssqlserver,1433;Database=AuthDb;User Id=sa;Password=1Secure*Password1;TrustServerCertificate=True"
+      Auth__Issuer: http://localhost:6050                  # a NAME in every token – the same for all callers
+      Auth__KeyFile: /app/keys/signing-key.pem
+    volumes:
+      - auth_keys:/app/keys                                # the signing key survives rebuilds
+    ports:
+      - "6050:8080"
+    networks:
+      - student-net
+
   simplestudentapi:
     build:
       context: ./SimpleStudentApi
@@ -10,10 +27,17 @@ services:
     environment:
       ASPNETCORE_HTTP_PORTS: 8080
       ConnectionStrings__DefaultConnection: "Server=mssqlserver,1433;Database=StudentDb;User Id=sa;Password=1Secure*Password1;TrustServerCertificate=True"
+      Auth__Required: "true"                              # "true" → every /api/students call needs a token
+      Auth__Issuer: http://localhost:6050
+      Auth__Audience: simplestudent-api
+      Auth__MetadataAddress: http://simplestudentauth:8080/.well-known/openid-configuration   # container → container
+      Auth__PublicTokenUrl: http://localhost:6050/connect/token                               # browser (Swagger) → auth
     ports:
       - "6001:8080"
     networks:
       - student-net
+    depends_on:
+      - simplestudentauth
 
   simplestudentfrontend:
     build:
@@ -183,3 +207,6 @@ services:
       - "6041:80"
     networks:
       - student-net
+
+volumes:
+  auth_keys:

@@ -1,3 +1,4 @@
+using SimpleStudent.Core.Auth;
 using SimpleStudent.Core.Configuration;
 using SimpleStudent.Core.Services;
 
@@ -13,7 +14,9 @@ internal static class Program
     {
         ApplicationConfiguration.Initialize();   // high DPI, visual styles, default font
 
-        var connection = new ApiConnection();     // Dev: http://localhost:6001 (.NET API in Docker)
+        // Dev: http://localhost:6001 (.NET API in Docker); token from SimpleStudentAuth on http://localhost:6050
+        var credentials = new ClientCredentials(ClientCredentials.DefaultDevTokenUrl, "simplestudent-winforms", "winforms-dev-secret");
+        var connection = new ApiConnection(ApiConnection.DefaultDevBaseUrl, credentials);
         IStudentService students = new StudentService(connection);
 
         Application.Run(new MainForm(connection, students));

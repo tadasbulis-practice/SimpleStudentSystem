@@ -1,4 +1,5 @@
 using System.Text.Json;
+using SimpleStudent.Core.Auth;
 
 namespace SimpleStudent.Core.ApiClient;
 
@@ -15,6 +16,10 @@ public static class ApiErrors
             "Validation failed: " + string.Join("; ", errors.SelectMany(e => e.Value)),
 
         ApiException api when api.StatusCode == 404 => "Student not found (404).",
+
+        // 401 – no token or an invalid one; 403 from the .NET API – the token lacks the scope (e.g. only students.read)
+        ApiException api when api.StatusCode == 401 => "The API requires an access token (401). Is SimpleStudentAuth running?",
+        TokenRequestException token => token.Message,
 
         // Other HTTP errors, e.g. 403 from the read-only Production API:
         // the body is "problem details" JSON – show its title and detail when present.
