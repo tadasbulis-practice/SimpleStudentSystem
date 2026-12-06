@@ -1,4 +1,5 @@
 using SimpleStudent.Core.ApiClient;
+using SimpleStudent.Core.Auth;
 
 namespace SimpleStudent.Core.Configuration;
 
@@ -17,16 +18,22 @@ public sealed class ApiConnection
     /// <summary>The .NET API in Docker (docker-compose.yml: "6001:8080").</summary>
     public const string DefaultDevBaseUrl = "http://localhost:6001";
 
+    private readonly ITokenProvider? _devTokens;
     private IStudentApiClient? _client;
 
     /// <param name="devBaseUrl">
     /// Address of the .NET API on this device. Android emulator: http://10.0.2.2:6001
     /// (10.0.2.2 = the computer that runs the emulator), everywhere else http://localhost:6001.
     /// </param>
-    public ApiConnection(string devBaseUrl = DefaultDevBaseUrl)
+    /// <param name="devCredentials">
+    /// Client id + secret for SimpleStudentAuth (docs/Auth-service_LT.md). When given, every call to the
+    /// Dev API carries an access token. Test / Production (Supabase) do not use the auth service yet.
+    /// </param>
+    public ApiConnection(string devBaseUrl = DefaultDevBaseUrl, ClientCredentials? devCredentials = null)
     {
         DevBaseUrl = devBaseUrl;
         CustomBaseUrl = devBaseUrl;
+        if (devCredentials is not null) _devTokens = new ClientCredentialsTokenProvider(devCredentials);
     }
 
     public string DevBaseUrl { get; }
@@ -48,11 +55,15 @@ public sealed class ApiConnection
     /// <summary>Production refuses POST / PUT / DELETE (403) – the UI can disable those buttons.</summary>
     public bool IsReadOnly => Environment == ApiEnvironment.Production;
 
+    /// <summary>True when the calls carry an access token (Dev environment + client credentials given).</summary>
+    public bool UsesAccessToken => Environment == ApiEnvironment.Dev && _devTokens is not null;
+
     /// <summary>Raised after the environment or address changed – the UI reloads its data.</summary>
     public event EventHandler? Changed;
 
     /// <summary>The generated client for the current address (a new one after every change).</summary>
-    public IStudentApiClient Client => _client ??= new StudentApiClient(new HttpClient
+    public IStudentApiClient Client => _client ??= new StudentApiClient(new HttpClient(
+        UsesAccessToken ? new BearerTokenHandler(_devTokens!) : new HttpClientHandler())
     {
         BaseAddress = ToBaseUri(BaseUrl),
         Timeout = TimeSpan.FromSeconds(15),

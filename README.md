@@ -29,6 +29,7 @@ Production `https://ptkcvmldafnczhrixvcf.supabase.co/functions/v1/simplestudent-
 | Cloud deployment (ghcr.io, Render, gitflow demo) | [deploy/DEPLOYMENT.md](deploy/DEPLOYMENT.md) | [deploy/DEPLOYMENT_LT.md](deploy/DEPLOYMENT_LT.md) |
 | Lectures and guides (Swagger/OpenAPI, .NET frontends, Flutter setup) | [docs/lectures](docs/lectures) | [docs/lectures](docs/lectures) |
 | .NET desktop & mobile clients (WPF, WinForms, .NET MAUI) – `SimpleStudentDesktop.sln` (.NET 8, no MAUI) / `SimpleStudentClients.sln` (all, .NET 10 SDK) | – | [docs/DotNet-Desktop-MAUI-klientai_LT.md](docs/DotNet-Desktop-MAUI-klientai_LT.md) |
+| Authorization service (OAuth 2.0 client credentials, JWT) – `SimpleStudentAuth`, port 6050 | – | [docs/Auth-service_LT.md](docs/Auth-service_LT.md) |
 
 ---
 
@@ -249,6 +250,7 @@ docker-compose -f docker-compose.infra.yml up -d
 | API — list students           | http://localhost:6001/api/students |
 | API — info                    | http://localhost:6001/api/info   |
 | **API — Swagger UI**          | http://localhost:6001/swagger    |
+| **Auth service** — Swagger / token | http://localhost:6050/swagger · POST http://localhost:6050/connect/token |
 | API — OpenAPI document (JSON) | http://localhost:6001/swagger/v1/swagger.json |
 | SQL Server (host access)      | localhost,1433                   |
 

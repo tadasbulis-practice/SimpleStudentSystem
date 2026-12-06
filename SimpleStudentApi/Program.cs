@@ -1,10 +1,18 @@
 using System.Reflection;
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 using SimpleStudentApi.Data;
 using SimpleStudentApi.Models;
 
 var builder = WebApplication.CreateBuilder(args);
+
+const string ScopeRead  = "students.read";
+const string ScopeWrite = "students.write";
+var authSection  = builder.Configuration.GetSection("Auth");
+var authRequired = authSection.GetValue<bool>("Required");
 
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
@@ -29,6 +37,64 @@ builder.Services.AddSwaggerGen(options =>
 
     // Treat non-nullable C# strings (string vs string?) as non-nullable in the schema
     options.SupportNonNullableReferenceTypes();
+
+    // "Authorize" button: Swagger UI gets a token from SimpleStudentAuth (client credentials)
+    // and sends it as "Authorization: Bearer ..." with every "Try it out".
+    options.AddSecurityDefinition("oauth2", new OpenApiSecurityScheme
+    {
+        Type        = SecuritySchemeType.OAuth2,
+        Description = "Client credentials from SimpleStudentAuth. Dev client: swagger-ui / swagger-dev-secret.",
+        Flows       = new OpenApiOAuthFlows
+        {
+            ClientCredentials = new OpenApiOAuthFlow
+            {
+                TokenUrl = new Uri(authSection["PublicTokenUrl"] ?? "http://localhost:6050/connect/token"),
+                Scopes   = new Dictionary<string, string>
+                {
+                    [ScopeRead]  = "Read students (GET)",
+                    [ScopeWrite] = "Create, update and delete students",
+                },
+            },
+        },
+    });
+    options.AddSecurityRequirement(document => new OpenApiSecurityRequirement
+    {
+        [new OpenApiSecuritySchemeReference("oauth2", document)] = [ScopeRead, ScopeWrite],
+    });
+});
+
+// ── Authentication / authorization (SimpleStudentAuth, docs/Auth-service_LT.md) ──
+// The API never calls the auth service per request: AddJwtBearer downloads the PUBLIC keys once
+// (MetadataAddress → jwks_uri) and checks the signature, issuer, audience and expiry of every token itself.
+// Auth:Required = false (default) → the token is checked when sent, but requests without one are still allowed.
+builder.Services
+    .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        options.MetadataAddress      = authSection["MetadataAddress"] ?? "http://localhost:6050/.well-known/openid-configuration";
+        options.RequireHttpsMetadata = false;       // Dev only: the auth service runs on http
+        options.MapInboundClaims     = false;       // keep claim names as in the token ("sub", "scope")
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidIssuer   = authSection["Issuer"] ?? "http://localhost:6050",
+            ValidAudience = authSection["Audience"] ?? "simplestudent-api",
+            ClockSkew     = TimeSpan.FromSeconds(30),
+        };
+    });
+
+builder.Services.AddAuthorization(options =>
+{
+    foreach (var scope in new[] { ScopeRead, ScopeWrite })
+    {
+        options.AddPolicy(scope, policy =>
+        {
+            if (authRequired)
+                policy.RequireAuthenticatedUser()                                // no / bad token → 401
+                      .RequireAssertion(context => HasScope(context.User, scope)); // token without the scope → 403
+            else
+                policy.RequireAssertion(_ => true);                              // open (stage 1 default)
+        });
+    }
 });
 
 // ── CORS ──────────────────────────────────────────────────────────────────────
@@ -74,11 +140,19 @@ using (var scope = app.Services.CreateScope())
 //       if (app.Environment.IsDevelopment()) { ... } or protect it.
 app.UseCors();
 
+// Who is calling (reads the Bearer token) → may they do it (policies on the endpoints below)
+app.UseAuthentication();
+app.UseAuthorization();
+
 app.UseSwagger();
 app.UseSwaggerUI(options =>
 {
     options.SwaggerEndpoint("/swagger/v1/swagger.json", "SimpleStudentApi v1");
     options.DocumentTitle = "SimpleStudentApi – Swagger";
+
+    // Pre-fill the "Authorize" dialog with the development client (never do this with a real secret)
+    options.OAuthClientId("swagger-ui");
+    options.OAuthClientSecret("swagger-dev-secret");
 });
 
 // ── Info ──────────────────────────────────────────────────────────────────────
@@ -101,12 +175,24 @@ app.MapGet("/api/info", () => Results.Ok(new InfoResponse
    .WithDescription("Returns basic health information about the API. Useful to check that the container is running.")
    .Produces<InfoResponse>(StatusCodes.Status200OK);
 
+// ── Who am I? (shows what the API read from the token – useful when you get 401 / 403) ──
+app.MapGet("/api/auth/me", (ClaimsPrincipal user) => Results.Ok(new
+    {
+        Authenticated      = user.Identity?.IsAuthenticated ?? false,
+        AuthenticationType = user.Identity?.AuthenticationType,
+        Claims             = user.Claims.Select(c => new { c.Type, c.Value }),
+    }))
+   .WithName("GetCurrentCaller")
+   .WithTags("Info")
+   .WithSummary("Claims of the access token sent with this request");
+
 // ── Students CRUD ─────────────────────────────────────────────────────────────
 var students = app.MapGroup("/api/students").WithTags("Students");
 
 students.MapGet("/", async (AppDbContext db) =>
         Results.Ok(await db.Students.ToListAsync()))
    .WithName("GetStudents")
+   .RequireAuthorization(ScopeRead)
    .WithSummary("List all students")
    .Produces<List<Student>>(StatusCodes.Status200OK);
 
@@ -116,6 +202,7 @@ students.MapGet("/{id:int}", async (int id, AppDbContext db) =>
         return student is null ? Results.NotFound() : Results.Ok(student);
     })
    .WithName("GetStudent")
+   .RequireAuthorization(ScopeRead)
    .WithSummary("Get one student by ID")
    .Produces<Student>(StatusCodes.Status200OK)
    .Produces(StatusCodes.Status404NotFound);
@@ -131,6 +218,7 @@ students.MapPost("/", async (Student student, AppDbContext db) =>
         return Results.Created($"/api/students/{student.Id}", student);
     })
    .WithName("CreateStudent")
+   .RequireAuthorization(ScopeWrite)
    .WithSummary("Create a new student")
    .WithDescription("The `id` in the request body is ignored – SQL Server generates it. Returns the created student with its new ID.")
    .Produces<Student>(StatusCodes.Status201Created)
@@ -154,6 +242,7 @@ students.MapPut("/{id:int}", async (int id, Student updated, AppDbContext db) =>
         return Results.Ok(student);
     })
    .WithName("UpdateStudent")
+   .RequireAuthorization(ScopeWrite)
    .WithSummary("Update an existing student")
    .Produces<Student>(StatusCodes.Status200OK)
    .ProducesValidationProblem()
@@ -169,6 +258,7 @@ students.MapDelete("/{id:int}", async (int id, AppDbContext db) =>
         return Results.NoContent();
     })
    .WithName("DeleteStudent")
+   .RequireAuthorization(ScopeWrite)
    .WithSummary("Delete a student")
    .Produces(StatusCodes.Status204NoContent)
    .Produces(StatusCodes.Status404NotFound);
@@ -202,12 +292,25 @@ app.MapGet("/api/faculty", async (AppDbContext db) =>
         });
     })
    .WithName("GetFaculty")
+   .RequireAuthorization(ScopeRead)
    .WithTags("Faculty")
    .WithSummary("Faculty → groups → students")
    .WithDescription("Groups students by study program and enrollment year, e.g. \"CS-24\" for Computer Science 2024.")
    .Produces<FacultyResponse>(StatusCodes.Status200OK);
 
+Console.WriteLine(authRequired
+    ? "Auth: access token REQUIRED (Auth:Required=true)"
+    : "Auth: access token optional (Auth:Required=false)");
+
 app.Run();
+
+// "scope" claim = "students.read students.write" (one string, space separated, as in OAuth 2.0).
+// Some token handlers rename it ("scp", ".../identity/claims/scope"), so all three names are accepted.
+static bool HasScope(ClaimsPrincipal user, string scope) =>
+    user.Claims
+        .Where(c => c.Type is "scope" or "scp" or "http://schemas.microsoft.com/identity/claims/scope")
+        .SelectMany(c => c.Value.Split(' ', StringSplitOptions.RemoveEmptyEntries))
+        .Contains(scope);
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 static string BuildGroupCode(string studyProgram, int year)

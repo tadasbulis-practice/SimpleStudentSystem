@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Logging;
 using Microsoft.Maui.Devices;
+using SimpleStudent.Core.Auth;
 using SimpleStudent.Core.Configuration;
 using SimpleStudent.Core.Services;
 using SimpleStudent.ViewModels;
@@ -20,11 +21,12 @@ public static class MauiProgram
         builder.UseMauiApp<App>();
 
         // Dev = the .NET API in Docker on the computer. The Android emulator reaches that computer as 10.0.2.2.
-        var devBaseUrl = DeviceInfo.Platform == DevicePlatform.Android
-            ? "http://10.0.2.2:6001"
-            : ApiConnection.DefaultDevBaseUrl;
+        var isAndroid = DeviceInfo.Platform == DevicePlatform.Android;
+        var devBaseUrl = isAndroid ? "http://10.0.2.2:6001" : ApiConnection.DefaultDevBaseUrl;
+        var tokenUrl = isAndroid ? "http://10.0.2.2:6050/connect/token" : ClientCredentials.DefaultDevTokenUrl;
+        var credentials = new ClientCredentials(tokenUrl, "simplestudent-maui", "maui-dev-secret");
 
-        builder.Services.AddSingleton(new ApiConnection(devBaseUrl));
+        builder.Services.AddSingleton(new ApiConnection(devBaseUrl, credentials));
         builder.Services.AddSingleton<IStudentService, StudentService>();
         builder.Services.AddSingleton<IDialogService, MauiDialogService>();
         builder.Services.AddSingleton<MainViewModel>();
